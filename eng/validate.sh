@@ -32,7 +32,9 @@ fi
 # The fixtures that still target net10.0 (and the net10.0 half of samples/Testing) run on .NET 10 (M30b). Its SDK
 # brings both runtimes, Microsoft.NETCore.App and Microsoft.AspNetCore.App, next to the SDK in use.
 if ! dotnet --list-runtimes | grep -q '^Microsoft.AspNetCore.App 10\.'; then
-  root="$(dirname "$(readlink -f "$(command -v dotnet)")")"
+  # The installation's own folder, where its host looks for runtimes: the folder of the SDKs `dotnet --list-sdks`
+  # names, not the one `dotnet` is in, which for Homebrew's .NET is a wrapper in bin/ while .NET is in libexec/.
+  root="$(dirname "$(dotnet --list-sdks | sed -n 's/.*\[\(.*\)\]$/\1/p' | head -1)")"
   echo "== install the .NET 10 SDK into $root"
   curl -fsSL --retry 3 --retry-all-errors https://dot.net/v1/dotnet-install.sh -o "${TMPDIR:-/tmp}/dotnet-install.sh"
   bash "${TMPDIR:-/tmp}/dotnet-install.sh" --channel 10.0 --install-dir "$root" --no-path
